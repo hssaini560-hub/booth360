@@ -700,10 +700,27 @@ function newCode() {
   for (var i = 0; i < r.length; i++) s += a[r[i] % a.length];
   return s;
 }
+// fast path: the script opens a Google Drive upload session and the iPad sends the raw video straight to Drive
+function putDirect(url, blob) {
+  return new Promise(function (res, rej) {
+    var x = new XMLHttpRequest();
+    x.open("PUT", url);
+    x.setRequestHeader("Content-Type", blob.type.split(";")[0] || "video/mp4");
+    x.upload.onprogress = function (e) { if (e.lengthComputable) setProg(0.8 + 0.2 * e.loaded / e.total); };
+    x.onload = function () { if (x.status >= 200 && x.status < 300) { try { res(JSON.parse(x.responseText).id); } catch (er) { res(""); } } else rej(new Error("upload " + x.status)); };
+    x.onerror = function () { rej(new Error("upload")); };
+    x.send(blob);
+  });
+}
 async function uploadDrive(blob, code) {
   if (!driveReady()) throw new Error("Google Drive n'est pas configure (Reglages).");
-  var data = await blobToBase64(blob);
   var name = "video360-" + code + (blob.type.indexOf("webm") >= 0 ? ".webm" : ".mp4");
+  try {
+    var s = await (await fetch(cfg.scriptUrl, { method: "POST", body: JSON.stringify({ token: cfg.token, name: name, action: "start", origin: location.origin }) })).json();
+    if (s.ok && s.url) return await putDirect(s.url, blob);
+  } catch (e) {}
+  // fallback: whole video through the script (slower)
+  var data = await blobToBase64(blob);
   var res = await fetch(cfg.scriptUrl, { method: "POST", body: JSON.stringify({ token: cfg.token, name: name, data: data }) });
   var j = await res.json();
   if (!j.ok) throw new Error("Google Drive : " + (j.error || "erreur"));
