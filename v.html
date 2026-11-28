@@ -73,7 +73,7 @@ h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text
   var id = q.get("id") || "", code = q.get("n") || "", dep = q.get("d") || DEFAULT_DEPLOY;
   var $ = function (x) { return document.getElementById(x); };
   var API = "https://script.google.com/macros/s/" + dep + "/exec";
-  var file = null, fileUrl = null, driveId = null;
+  var file = null, fileUrl = null, driveId = null, prefetch = null;
   $("wa").href = "https://wa.me/?text=" + encodeURIComponent("Ma video 360 : " + location.href);
 
   function toast(t) { var e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = "none"; }, 3500); }
@@ -106,6 +106,23 @@ h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text
       $("wait").style.display = "none";
       $("save").classList.remove("off");
   }
+  // fastest: the phone streams the video straight from Google Drive (needs the API key set in the script)
+  function showStream(j) {
+    setDrive(j.id);
+    var url = "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(j.id) + "?alt=media&key=" + encodeURIComponent(j.key);
+    var v = $("vid"), shown = false;
+    v.onloadeddata = function () { if (shown) return; shown = true; $("wait").style.display = "none"; };
+    v.onerror = function () { if (shown || file) return; v.onerror = null; loadRaw(API + "?n=" + code + "&raw=1&nokey=1").catch(function () { showDrive(j.id); }); };
+    v.src = url; v.style.display = "block"; v.play().catch(function () {});
+    step("Votre video arrive...", "Ouverture de la video...", 0.9);
+    // keep a copy for the "save" button
+    prefetch = fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+      var mime = b.type && b.type.indexOf("video") === 0 ? b.type : "video/mp4";
+      file = new File([b], "video360-" + (code || "booth") + (mime.indexOf("webm") >= 0 ? ".webm" : ".mp4"), { type: mime });
+      fileUrl = URL.createObjectURL(b);
+      $("save").classList.remove("off");
+    }).catch(function () {});
+  }
   // fallback: the Google Drive player (may need a few minutes after upload)
   function showDrive(fid) {
     setDrive(fid);
@@ -115,6 +132,7 @@ h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text
   }
 
   $("save").onclick = function () {
+    if (!file && prefetch) { toast("Un instant..."); return; }
     if (!file) { if (driveId) location.href = "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(driveId); return; }
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file] }).then(function () {}, function () {});
@@ -140,7 +158,8 @@ h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text
     step("Votre video arrive...", "Le booth prepare votre video.<br>Restez sur cette page, elle s'affichera toute seule.", Math.min(0.7, 0.08 + tries * 0.015));
     fetch(API + "?n=" + code + "&raw=1").then(function (r) { return r.json(); }).then(function (j) {
       errs = 0;
-      if (j.ok && j.ready && j.data) showRaw(j);
+      if (j.ok && j.ready && j.key && j.id) showStream(j);
+      else if (j.ok && j.ready && j.data) showRaw(j);
       else if (j.ok && j.ready && j.id) showDrive(j.id);
       else if (j.ok && !("ready" in j)) invalid("Le script Google n'est pas a jour. Prevenez le photographe.");
       else if (tries < 360) setTimeout(poll, 1000);
