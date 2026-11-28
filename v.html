@@ -91,6 +91,11 @@ h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text
     return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
       if (j.id) setDrive(j.id);
       if (!j.ok || !j.data) throw new Error("no data");
+      showRaw(j);
+    });
+  }
+  function showRaw(j) {
+      if (j.id) setDrive(j.id);
       var bin = atob(j.data), a = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
       var mime = j.mime || "video/mp4", ext = mime.indexOf("webm") >= 0 ? "webm" : "mp4";
@@ -100,7 +105,6 @@ h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text
       var v = $("vid"); v.src = fileUrl; v.style.display = "block"; v.play().catch(function () {});
       $("wait").style.display = "none";
       $("save").classList.remove("off");
-    });
   }
   // fallback: the Google Drive player (may need a few minutes after upload)
   function showDrive(fid) {
@@ -128,18 +132,18 @@ h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text
   }
   if (!/^[a-z0-9]{6,20}$/.test(code) || !/^[A-Za-z0-9_-]{20,120}$/.test(dep)) { invalid("Lien invalide."); return; }
 
-  // the video may still be on its way from the booth: ask every 2 seconds
+  // the video may still be on its way from the booth: ask every second.
+  // Each question also asks for the video itself, so it arrives in the same answer that says it is ready.
   var tries = 0, errs = 0;
   function poll() {
     tries++;
-    step("Votre video arrive...", "Le booth prepare votre video.<br>Restez sur cette page, elle s'affichera toute seule.", Math.min(0.7, 0.08 + tries * 0.02));
-    fetch(API + "?n=" + code).then(function (r) { return r.json(); }).then(function (j) {
+    step("Votre video arrive...", "Le booth prepare votre video.<br>Restez sur cette page, elle s'affichera toute seule.", Math.min(0.7, 0.08 + tries * 0.015));
+    fetch(API + "?n=" + code + "&raw=1").then(function (r) { return r.json(); }).then(function (j) {
       errs = 0;
-      if (j.ok && j.ready && j.id) {
-        loadRaw(API + "?n=" + code + "&raw=1").catch(function () { showDrive(j.id); });
-      } else if (j.ok && !("ready" in j)) {
-        invalid("Le script Google n'est pas a jour. Prevenez le photographe.");
-      } else if (tries < 180) setTimeout(poll, 2000);
+      if (j.ok && j.ready && j.data) showRaw(j);
+      else if (j.ok && j.ready && j.id) showDrive(j.id);
+      else if (j.ok && !("ready" in j)) invalid("Le script Google n'est pas a jour. Prevenez le photographe.");
+      else if (tries < 360) setTimeout(poll, 1000);
       else invalid("Video introuvable ou expiree (les videos sont gardees 24 heures).");
     }).catch(function () {
       errs++;
