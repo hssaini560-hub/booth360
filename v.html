@@ -2,94 +2,150 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#efe4ff">
-<title>Video 360</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0812">
+<title>Ma video 360</title>
 <style>
+:root{--bg:#0b0812;--ink:#f6f2ff;--muted:#a79fc2;--card:rgba(28,21,44,.86);--line:rgba(255,255,255,.12);--gold:#f7c873;--wa:#25d366;
+ --grad:linear-gradient(135deg,#ff5e8a 0%,#a35cff 52%,#f7c873 100%)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:#1e1b33;
- background:linear-gradient(160deg,#ffe3ef 0%,#efe4ff 45%,#dff3ff 100%);display:flex;justify-content:center}
-.wrap{width:100%;max-width:480px;padding:18px 16px 36px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.top{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;align-self:flex-start}
-.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#ff5e8a,#a35cff 50%,#38bdf8);display:grid;place-items:center;box-shadow:0 6px 16px rgba(163,92,255,.35)}
-.logo svg{width:19px;height:19px}
-h1{font-size:26px;font-weight:900;margin:2px 0 0;text-align:center;line-height:1.15}
-h1 span{background:linear-gradient(135deg,#ff5e8a,#a35cff 50%,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
-.card{width:100%;background:#fff;border-radius:28px;padding:14px;box-shadow:0 20px 60px rgba(76,48,140,.16);display:flex;flex-direction:column;gap:14px}
-.phone{border-radius:22px;padding:6px;background:#14121f}
-.player{position:relative;width:100%;aspect-ratio:9/16;max-height:62vh;margin:0 auto;border-radius:17px;overflow:hidden;background:#000}
-.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px;
- background:linear-gradient(160deg,#2a1b4a,#14121f)}
-.wait b{font-size:18px}.wait small{opacity:.75;font-size:13px;line-height:1.5}
-.spin{width:64px;height:64px;border-radius:50%;background:conic-gradient(#ff5e8a,#a35cff,#38bdf8,transparent 80%);animation:r 1s linear infinite;
+body{margin:0;min-height:100vh;font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:var(--ink);display:flex;justify-content:center;
+ background:radial-gradient(circle at 10% 0%,rgba(255,94,138,.28),transparent 45%),radial-gradient(circle at 95% 75%,rgba(163,92,255,.3),transparent 50%),var(--bg) fixed}
+.wrap{width:100%;max-width:460px;padding:max(20px,env(safe-area-inset-top)) 18px max(32px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:18px}
+.top{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.3px}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 18px rgba(163,92,255,.45)}
+.logo svg{width:18px;height:18px}
+h1{font-family:"Didot","Bodoni 72",Georgia,serif;font-style:italic;font-weight:600;font-size:34px;margin:0;text-align:center;line-height:1.1}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal;font-family:-apple-system,"Segoe UI",sans-serif;font-weight:900}
+.phone{width:100%;max-width:330px;border-radius:30px;padding:6px;background:var(--grad);box-shadow:0 24px 60px rgba(163,92,255,.4)}
+.player{position:relative;width:100%;aspect-ratio:9/16;border-radius:25px;overflow:hidden;background:#000}
+.player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:none}
+.wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:22px;
+ background:linear-gradient(160deg,#2a1b4a,#120d1d)}
+.wait b{font-size:19px}.wait small{color:#cfc6e8;font-size:13.5px;line-height:1.55}
+.spin{width:66px;height:66px;border-radius:50%;background:conic-gradient(#ff5e8a,#a35cff,#f7c873,transparent 80%);animation:r 1s linear infinite;
  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px))}
 @keyframes r{to{transform:rotate(360deg)}}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:20px;background:#f8f6ff;border:1px solid #ece8f6;color:#1e1b33;text-decoration:none}
-.tile:active{transform:scale(.97)}
-.tile.off{opacity:.45;pointer-events:none}
-.tile b{font-size:15px}.tile small{color:#6f6a86;font-size:12px;line-height:1.3}
-.tile.big{grid-column:1/-1;flex-direction:row;align-items:center;background:linear-gradient(135deg,#ff5e8a,#a35cff 50%,#38bdf8);border:0;color:#fff}
-.tile.big small{color:rgba(255,255,255,.88)}
-.chip{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff}
+.bar{width:70%;height:6px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar b{display:block;height:100%;width:8%;background:var(--grad);transition:width .4s}
+.btns{width:100%;display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;gap:14px;width:100%;padding:15px 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+ font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.off{opacity:.4;pointer-events:none}
+.btn b{font-size:16.5px;display:block}.btn small{color:var(--muted);font-size:12.5px}
+.btn.main{background:var(--grad);border:0;box-shadow:0 14px 34px rgba(163,92,255,.45)}
+.btn.main small{color:rgba(255,255,255,.9)}
+.chip{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center}
 .chip svg{width:21px;height:21px}
-.big .chip{background:rgba(255,255,255,.25)}
-.cWa{background:#25d366}.cDr{background:linear-gradient(135deg,#fbbc04,#34a853)}
-.muted{color:#6f6a86;font-size:13px;text-align:center;line-height:1.55}
+.main .chip{background:rgba(255,255,255,.25)}
+.cWa{background:var(--wa)}.cDr{background:linear-gradient(135deg,#fbbc04,#34a853)}
+.muted{color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#1e1b33;padding:12px 18px;border-radius:30px;
+ font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;max-width:90%;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>Booth 360</div>
+  <div class="top"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>BOOTH 360</div>
   <h1>Votre video <span>360</span></h1>
-  <div class="card" id="card">
-    <div class="phone"><div class="player">
-      <iframe id="player" allow="autoplay; fullscreen" allowfullscreen></iframe>
-      <div class="wait" id="wait"><div class="spin"></div><b>Votre video arrive...</b><small>Elle est en cours de preparation.<br>Restez sur cette page, elle s'affichera toute seule.</small></div>
-    </div></div>
-    <div class="grid">
-      <a class="tile big off" id="dl"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
-        <span><b>Telecharger la video</b><br><small>Puis Partager &rarr; Enregistrer la video, AirDrop, Instagram...</small></span></a>
-      <a class="tile" id="wa"><span class="chip cWa"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg></span><b>WhatsApp</b><small>Envoyer le lien</small></a>
-      <a class="tile off" id="drive"><span class="chip cDr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M8 3h8l6 10-4 7H6l-4-7z"/><path d="M8 3l6 10h8M2 13h12l4 7"/></svg></span><b>Google Drive</b><small>Ouvrir la video</small></a>
-    </div>
+  <div class="phone"><div class="player">
+    <video id="vid" playsinline controls loop autoplay muted></video>
+    <iframe id="frm" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <div class="wait" id="wait"><div class="spin"></div><b id="wTitle">Votre video arrive...</b><div class="bar"><b id="wBar"></b></div>
+      <small id="wTxt">Elle est en cours de preparation.<br>Restez sur cette page, elle s'affichera toute seule.</small></div>
+  </div></div>
+  <div class="btns" id="btns">
+    <button class="btn main off" id="save"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+      <span><b>Enregistrer la video</b><small id="saveTxt">Dans vos Photos / votre galerie</small></span></button>
+    <a class="btn" id="wa"><span class="chip cWa"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg></span>
+      <span><b>Envoyer par WhatsApp</b><small>Le lien de la video</small></span></a>
+    <a class="btn off" id="drive" target="_blank" rel="noopener"><span class="chip cDr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M8 3h8l6 10-4 7H6l-4-7z"/><path d="M8 3l6 10h8M2 13h12l4 7"/></svg></span>
+      <span><b>Ouvrir dans Google Drive</b><small>Si l'enregistrement ne marche pas</small></span></a>
   </div>
   <p class="muted" id="note">Video disponible pendant 24 heures.</p>
 </div>
+<div class="toast" id="toast"></div>
 <script>
 (function () {
   var DEFAULT_DEPLOY = "AKfycbyGblQX3kFvihHw2FKqc6GCv685PYF9e54ieQeUJkML-cukNgLEFZMu5j9Bp3VHx9QWew";
   var q = new URLSearchParams(location.search);
   var id = q.get("id") || "", code = q.get("n") || "", dep = q.get("d") || DEFAULT_DEPLOY;
   var $ = function (x) { return document.getElementById(x); };
+  var API = "https://script.google.com/macros/s/" + dep + "/exec";
+  var file = null, fileUrl = null, driveId = null;
   $("wa").href = "https://wa.me/?text=" + encodeURIComponent("Ma video 360 : " + location.href);
 
-  function showVideo(fileId) {
-    var e = encodeURIComponent(fileId);
-    $("player").src = "https://drive.google.com/file/d/" + e + "/preview";
-    $("dl").href = "https://drive.google.com/uc?export=download&id=" + e;
-    $("drive").href = "https://drive.google.com/file/d/" + e + "/view";
-    $("dl").classList.remove("off"); $("drive").classList.remove("off");
-    setTimeout(function () { $("wait").style.display = "none"; }, 600);
+  function toast(t) { var e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = "none"; }, 3500); }
+  function step(title, txt, p) { $("wTitle").textContent = title; if (txt) $("wTxt").innerHTML = txt; $("wBar").style.width = Math.round(p * 100) + "%"; }
+  function invalid(msg) { $("wait").innerHTML = '<b>Oups</b><small>' + msg + '</small>'; $("btns").style.display = "none"; }
+  function setDrive(fid) {
+    driveId = fid;
+    $("drive").href = "https://drive.google.com/file/d/" + encodeURIComponent(fid) + "/view";
+    $("drive").classList.remove("off");
   }
-  function invalid(msg) { $("card").innerHTML = '<p class="muted">' + msg + '</p>'; }
 
-  if (/^[A-Za-z0-9_-]{10,80}$/.test(id)) { showVideo(id); return; }
+  // the video itself, straight from the script: plays at once, no Google Drive "processing" wait
+  function loadRaw(url) {
+    step("Votre video arrive...", "Telechargement de la video...", 0.75);
+    return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.id) setDrive(j.id);
+      if (!j.ok || !j.data) throw new Error("no data");
+      var bin = atob(j.data), a = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      var mime = j.mime || "video/mp4", ext = mime.indexOf("webm") >= 0 ? "webm" : "mp4";
+      var blob = new Blob([a], { type: mime });
+      file = new File([blob], "video360-" + (code || "booth") + "." + ext, { type: mime });
+      fileUrl = URL.createObjectURL(blob);
+      var v = $("vid"); v.src = fileUrl; v.style.display = "block"; v.play().catch(function () {});
+      $("wait").style.display = "none";
+      $("save").classList.remove("off");
+    });
+  }
+  // fallback: the Google Drive player (may need a few minutes after upload)
+  function showDrive(fid) {
+    setDrive(fid);
+    var f = $("frm"); f.src = "https://drive.google.com/file/d/" + encodeURIComponent(fid) + "/preview"; f.style.display = "block";
+    $("wait").style.display = "none";
+    $("save").classList.remove("off"); $("saveTxt").textContent = "Via Google Drive";
+  }
+
+  $("save").onclick = function () {
+    if (!file) { if (driveId) location.href = "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(driveId); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).then(function () {}, function () {});
+      toast("Choisissez « Enregistrer la video »");
+    } else {
+      var a = document.createElement("a"); a.href = fileUrl; a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast("Video telechargee");
+    }
+  };
+
+  if (/^[A-Za-z0-9_-]{10,80}$/.test(id)) {
+    loadRaw(API + "?id=" + encodeURIComponent(id) + "&raw=1").catch(function () { showDrive(id); });
+    return;
+  }
   if (!/^[a-z0-9]{6,20}$/.test(code) || !/^[A-Za-z0-9_-]{20,120}$/.test(dep)) { invalid("Lien invalide."); return; }
 
-  // the video may still be on its way from the booth: ask Google Drive every few seconds
-  var tries = 0;
+  // the video may still be on its way from the booth: ask every 2 seconds
+  var tries = 0, errs = 0;
   function poll() {
     tries++;
-    fetch("https://script.google.com/macros/s/" + dep + "/exec?n=" + code)
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j.ok && j.ready && j.id) showVideo(j.id);
-        else if (tries < 120) setTimeout(poll, 3000);
-        else invalid("Video introuvable ou expiree (les videos sont gardees 24 heures).");
-      })
-      .catch(function () { if (tries < 120) setTimeout(poll, 4000); });
+    step("Votre video arrive...", "Le booth prepare votre video.<br>Restez sur cette page, elle s'affichera toute seule.", Math.min(0.7, 0.08 + tries * 0.02));
+    fetch(API + "?n=" + code).then(function (r) { return r.json(); }).then(function (j) {
+      errs = 0;
+      if (j.ok && j.ready && j.id) {
+        loadRaw(API + "?n=" + code + "&raw=1").catch(function () { showDrive(j.id); });
+      } else if (j.ok && !("ready" in j)) {
+        invalid("Le script Google n'est pas a jour. Prevenez le photographe.");
+      } else if (tries < 180) setTimeout(poll, 2000);
+      else invalid("Video introuvable ou expiree (les videos sont gardees 24 heures).");
+    }).catch(function () {
+      errs++;
+      if (errs < 60) { step("Connexion...", "Verifiez votre connexion internet.", 0.1); setTimeout(poll, 3000); }
+      else invalid("Pas de connexion. Reessayez plus tard avec le meme QR code.");
+    });
   }
   poll();
 })();
